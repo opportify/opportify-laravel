@@ -1,0 +1,22 @@
+# Dependencies (this is a library: the lock file is not committed)
+/vendor/
+composer.lock
+
+# Tool caches and output
+.phpunit.cache/
+.phpunit.result.cache
+.phpstan-cache/
+.php-cs-fixer.cache
+coverage/
+build/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Local environment files
+.env
+.env.*

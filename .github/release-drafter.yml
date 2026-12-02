@@ -1,0 +1,33 @@
+# Release notes config, read by the shared release drafter (.github/workflows/main.yml).
+# No categories: every merged PR is listed once under "What's Changed".
+# Labels still decide the next version (version-resolver).
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
+change-title-escapes: '\<*_&'
+version-resolver:
+  major:
+    labels:
+      - "major"
+  minor:
+    labels:
+      - "minor"
+      - "feature"
+      - "enhancement"
+  patch:
+    labels:
+      - "patch"
+      - "fix"
+      - "bugfix"
+      - "bug"
+      - "hotfix"
+      - "security"
+      - "chore"
+      - "refactor"
+      - "ci/cd"
+      - "docs"
+      - "improve"
+  default: patch
+template: |
+  ## What's Changed
+  $CHANGES

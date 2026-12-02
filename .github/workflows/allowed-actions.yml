@@ -1,0 +1,16 @@
+name: Allowed Actions
+
+# Org policy: workflows may only use opportify/*, actions/* and github/* actions.
+# Source: opportify/.github/.github/workflows/allowed-actions.yml
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  allowed-actions:
+    uses: opportify/.github/.github/workflows/allowed-actions.yml@main

@@ -1,0 +1,3 @@
+# Pull requests are labelled by branch name with the organization-wide rules
+# in opportify/.github (read by .github/workflows/pr.yml). Add repository
+# specific rules here only if they are ever needed.

@@ -1,0 +1,85 @@
+{
+    "name": "opportify/laravel",
+    "description": "Official Laravel package for Opportify Fraud Protection: screen sign-ups and forms for fraud and bots, with Email Insights and IP Insights for security and risk checks.",
+    "type": "library",
+    "keywords": [
+        "laravel",
+        "opportify",
+        "security",
+        "cybersecurity",
+        "fraud-prevention",
+        "fraud-detection",
+        "bot-detection",
+        "spam-protection",
+        "risk-scoring",
+        "registration",
+        "email-validation",
+        "email-verification",
+        "ip-intelligence"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Opportify",
+            "email": "support@opportify.ai",
+            "homepage": "https://www.opportify.ai"
+        }
+    ],
+    "homepage": "https://www.opportify.ai",
+    "support": {
+        "email": "support@opportify.ai",
+        "issues": "https://github.com/opportify/opportify-laravel/issues",
+        "source": "https://github.com/opportify/opportify-laravel",
+        "docs": "https://github.com/opportify/opportify-laravel/blob/main/README.md",
+        "security": "https://github.com/opportify/opportify-laravel/security/policy"
+    },
+    "require": {
+        "php": "^8.2",
+        "guzzlehttp/guzzle": "^7.8",
+        "illuminate/cache": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/http": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/log": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/validation": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/view": "^11.0 || ^12.0 || ^13.0",
+        "opportify/opportify-sdk-php": "^1.0.2"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Opportify\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Opportify\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Opportify\\Laravel\\OpportifyServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "fix": "pint",
+        "lint": "pint --test",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text --coverage-clover=build/coverage/clover.xml"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

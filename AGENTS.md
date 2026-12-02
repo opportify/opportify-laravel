@@ -16,7 +16,7 @@ This repository contains **`opportify/laravel`**, the official Laravel package f
 
 Fraud Protection leads: the package checks sign-ups, registrations and other submissions. Email Insights and IP Insights are extras. Keep that order in the README, the Packagist description and the keywords.
 
-**Tech stack:** PHP 8.2+ · Laravel 11, 12 and 13 (`illuminate/*`) · Laravel HTTP client (Fraud Protection) · `opportify/opportify-sdk-php` (Email Insights and IP Insights) · PHPUnit with Orchestra Testbench · Larastan · Laravel Pint
+**Tech stack:** PHP 8.2+ · Laravel 12 and 13 (`illuminate/*`) · Laravel HTTP client (Fraud Protection) · `opportify/opportify-sdk-php` (Email Insights and IP Insights) · PHPUnit with Orchestra Testbench · Larastan · Laravel Pint
 
 **Key directories:**
 
@@ -52,7 +52,7 @@ tests/Feature  Tests that run inside Orchestra Testbench
 
 ### 2.3 Compatibility
 
-- Support Laravel 11, 12 and 13 and PHP 8.2+ (Laravel 13 needs PHP 8.3). Depend on `illuminate/*` components, not on `laravel/framework`.
+- Support Laravel 12 and 13 and PHP 8.2+ (Laravel 13 needs PHP 8.3). Depend on `illuminate/*` components, not on `laravel/framework`.
 - Services hold no request state and read the configuration when called; they are bound as `scoped` so Laravel Octane and queue workers get fresh instances.
 - Do not rename public classes, config keys, the middleware alias, rule names or event classes without a major version.
 

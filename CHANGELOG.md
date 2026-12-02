@@ -8,4 +8,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Package scaffolding: Composer package `opportify/laravel` with Laravel auto-discovery, CI on Laravel 11, 12 and 13 with PHP 8.2 to 8.5, Pint, Larastan and a line coverage gate.
+- Package scaffolding: Composer package `opportify/laravel` with Laravel auto-discovery, CI on Laravel 12 and 13 with PHP 8.2 to 8.5, Pint, Larastan and a line coverage gate.

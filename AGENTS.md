@@ -14,7 +14,7 @@
 
 This repository contains **`opportify/laravel`**, the official Laravel package for [Opportify Fraud Protection](https://www.opportify.ai), with Email Insights and IP Insights clients included. It is distributed through Packagist and installed by third-party Laravel applications. Every line that ships is part of Opportify's public developer ecosystem.
 
-Fraud Protection leads: the package screens sign-ups, registrations and other submissions. Email Insights and IP Insights are extras. Keep that order in the README, the Packagist description and the keywords.
+Fraud Protection leads: the package checks sign-ups, registrations and other submissions. Email Insights and IP Insights are extras. Keep that order in the README, the Packagist description and the keywords.
 
 **Tech stack:** PHP 8.2+ · Laravel 11, 12 and 13 (`illuminate/*`) · Laravel HTTP client (Fraud Protection) · `opportify/opportify-sdk-php` (Email Insights and IP Insights) · PHPUnit with Orchestra Testbench · Larastan · Laravel Pint
 
@@ -47,6 +47,7 @@ tests/Feature  Tests that run inside Orchestra Testbench
 - The browser script (Browser Signals, needed for Full Signal) is off by default.
 - Never show visitors the score, the level, factor codes or the word "fraud".
 - Never write that the package or Opportify guarantees an outcome. Avoid "ensures", "always", "100%", "complete protection". This follows the [Opportify Terms and Conditions](https://www.opportify.ai/legal/terms-conditions).
+- Describe what the package does in plain words: it **checks** each sign-up or form submission **for fraud**, gives it a **risk score**, and **you decide** what happens next. Never use "screen", "screens" or "screening" in user-facing text or in new code identifiers; use "check" (for example the `opportify.check` middleware).
 - Use **"Fraud Protection"**, **"Email Insights"** and **"IP Insights"** for product names in user-facing text. "Full Signal" means the API and the browser script used together; it is not a separate product or plan. Never describe the package as a CAPTCHA replacement or alternative.
 
 ### 2.3 Compatibility

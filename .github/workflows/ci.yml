@@ -79,6 +79,12 @@ jobs:
             12) testbench="^10.0" ;;
             13) testbench="^11.0" ;;
           esac
+          if [[ "${LARAVEL}" == "11" ]]; then
+            # Laravel 11 no longer gets security fixes, and every 11.x release
+            # has open advisories, so Composer refuses to install it. This test
+            # job only checks compatibility; nothing it installs is shipped.
+            composer config --no-plugins policy.advisories.block false
+          fi
           composer require --dev --no-update "laravel/framework:^${LARAVEL}.0" "orchestra/testbench:${testbench}"
           composer update --no-progress --prefer-dist --no-interaction
           composer show laravel/framework | grep '^versions'

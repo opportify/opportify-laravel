@@ -1,6 +1,6 @@
 {
     "name": "opportify/laravel",
-    "description": "Official Laravel package for Opportify Fraud Protection: screen sign-ups and forms for fraud and bots, with Email Insights and IP Insights for security and risk checks.",
+    "description": "Official Laravel package for Opportify Fraud Protection: check sign-ups and forms for fraud and bots, with Email Insights and IP Insights for security and risk checks.",
     "type": "library",
     "keywords": [
         "laravel",

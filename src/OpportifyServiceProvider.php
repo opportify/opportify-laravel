@@ -26,10 +26,8 @@ class OpportifyServiceProvider extends ServiceProvider
      */
     public static function version(): string
     {
-        try {
-            return InstalledVersions::getPrettyVersion('opportify/laravel') ?? 'dev';
-        } catch (\OutOfBoundsException) {
-            return 'dev';
-        }
+        return InstalledVersions::isInstalled('opportify/laravel')
+            ? (InstalledVersions::getPrettyVersion('opportify/laravel') ?? 'dev')
+            : 'dev';
     }
 }

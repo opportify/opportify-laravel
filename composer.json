@@ -70,7 +70,10 @@
         "laravel": {
             "providers": [
                 "Opportify\\Laravel\\OpportifyServiceProvider"
-            ]
+            ],
+            "aliases": {
+                "Opportify": "Opportify\\Laravel\\Facades\\Opportify"
+            }
         }
     },
     "scripts": {

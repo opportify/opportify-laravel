@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# Cancel in-progress runs for the same branch or PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Validate, Style and PHPStan
+    runs-on: ubuntu-24.04 # setup-php installs older PHP versions from packages.sury.org builds for 24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP 8.3
+        uses: opportify/.github/.github/actions/setup-php@main
+        with:
+          php-version: "8.3"
+          extensions: curl, mbstring, xml
+          coverage: none
+          tools: composer
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --no-progress --prefer-dist --no-interaction
+
+      - name: Code style (Pint)
+        run: composer lint
+
+      - name: Static analysis (Larastan)
+        run: composer phpstan -- --no-progress --error-format=github
+
+  tests:
+    name: Tests (Laravel ${{ matrix.laravel }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel: ["12", "13"]
+        php: ["8.2", "8.3", "8.4", "8.5"]
+        exclude:
+          # Laravel 13 needs PHP 8.3 or later.
+          - laravel: "13"
+            php: "8.2"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: opportify/.github/.github/actions/setup-php@main
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, xml
+          coverage: none
+          tools: composer
+
+      - name: Install Laravel ${{ matrix.laravel }}
+        env:
+          LARAVEL: ${{ matrix.laravel }}
+        run: |
+          case "${LARAVEL}" in
+            12) testbench="^10.0" ;;
+            13) testbench="^11.0" ;;
+          esac
+          composer require --dev --no-update "laravel/framework:^${LARAVEL}.0" "orchestra/testbench:${testbench}"
+          composer update --no-progress --prefer-dist --no-interaction
+          composer show laravel/framework | grep '^versions'
+
+      - name: Run PHPUnit
+        run: composer test -- --colors=always
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    env:
+      # Minimum line coverage of src/, in percent.
+      MIN_COVERAGE: "85"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP 8.4 with PCOV
+        uses: opportify/.github/.github/actions/setup-php@main
+        with:
+          php-version: "8.4"
+          # xml provides dom, simplexml and xmlwriter (PHPUnit and the Clover report)
+          extensions: curl, mbstring, xml
+          coverage: pcov
+          tools: composer
+
+      - name: Install dependencies
+        run: composer update --no-progress --prefer-dist --no-interaction
+
+      - name: Run PHPUnit with coverage
+        run: composer test:coverage -- --colors=never
+
+      - name: Check minimum line coverage
+        run: php .github/scripts/check-coverage.php build/coverage/clover.xml "${MIN_COVERAGE}"

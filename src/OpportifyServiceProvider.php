@@ -12,6 +12,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\PotentiallyTranslatedString;
 use Illuminate\Validation\Factory as ValidationFactory;
 use Illuminate\Validation\Validator;
+use Illuminate\View\Compilers\BladeCompiler;
+use Opportify\Laravel\BrowserSignals\BrowserSignals;
 use Opportify\Laravel\FraudProtection\FraudProtection;
 use Opportify\Laravel\Http\Middleware\CheckSubmission;
 use Opportify\Laravel\Insights\EmailInsights;
@@ -42,6 +44,12 @@ class OpportifyServiceProvider extends ServiceProvider
         ));
         $this->app->scoped(EmailInsights::class, fn (Application $app): EmailInsights => new EmailInsights($app->make('config'), $app->make('cache')));
         $this->app->scoped(IpInsights::class, fn (Application $app): IpInsights => new IpInsights($app->make('config'), $app->make('cache')));
+        $this->app->scoped(BrowserSignals::class, fn (Application $app): BrowserSignals => new BrowserSignals(
+            $app->make('config'),
+            $app->make('cache'),
+            $app->make(\Illuminate\Http\Client\Factory::class),
+            $app,
+        ));
         $this->app->scoped(Opportify::class, fn (Application $app): Opportify => new Opportify($app));
     }
 
@@ -69,6 +77,11 @@ class OpportifyServiceProvider extends ServiceProvider
                 return new OpportifyFraud((string) ($parameters[0] ?? 'registration'), $mode === '' ? null : $mode === 'block');
             });
             self::registerStringRule($factory, 'opportify_email', static fn (): OpportifyEmail => new OpportifyEmail());
+        });
+
+        $this->callAfterResolving('blade.compiler', static function (BladeCompiler $blade): void {
+            $blade->componentNamespace('Opportify\\Laravel\\View\\Components', 'opportify');
+            $blade->directive('opportifyBrowserSignals', static fn (string $expression): string => '<?php echo app(\\'.BrowserSignals::class.'::class)->scriptTag('.($expression === '' ? 'null' : $expression).'); ?>');
         });
     }
 

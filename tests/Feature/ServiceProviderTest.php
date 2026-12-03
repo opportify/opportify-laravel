@@ -15,6 +15,7 @@ final class ServiceProviderTest extends TestCase
     {
         $this->assertSame('monitor', config('opportify.fraud.mode'));
         $this->assertSame('highest', config('opportify.fraud.risk_level'));
+        $this->assertFalse(config('opportify.browser_signals.enabled'));
         $this->assertSame(3.0, config('opportify.timeout'));
         $this->assertTrue(config('opportify.fraud.request_context'));
     }

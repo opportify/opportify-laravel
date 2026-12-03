@@ -175,4 +175,33 @@ return [
         'channel' => env('OPPORTIFY_LOG_CHANNEL'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Browser Signals (Full Signal)
+    |--------------------------------------------------------------------------
+    |
+    | Off by default. When enabled and a public key (pk_...) is set,
+    | <x-opportify::browser-signals /> prints the Opportify browser script.
+    | The script adds the hidden `opportifyToken` and `opportifyFormUUID`
+    | inputs that the middleware and the rule forward to the API, so one
+    | risk score uses behavioral signals too. Update your privacy notice
+    | before you turn it on.
+    |
+    | script_version: used when the latest version cannot be looked up.
+    |
+    | email_validation: in-flight email validation. The script checks email
+    | fields as the visitor types and suggests fixes before the form is
+    | submitted. Works only while Browser Signals is on. Each check uses
+    | Email Insights credits, and the typed address is sent to Opportify
+    | before the form is submitted: mention this in your privacy notice.
+    |
+    */
+
+    'browser_signals' => [
+        'enabled' => (bool) env('OPPORTIFY_BROWSER_SIGNALS', false),
+        'public_key' => env('OPPORTIFY_PUBLIC_KEY'),
+        'script_version' => env('OPPORTIFY_SCRIPT_VERSION', '1.6.0'),
+        'email_validation' => (bool) env('OPPORTIFY_EMAIL_VALIDATION', false),
+    ],
+
 ];

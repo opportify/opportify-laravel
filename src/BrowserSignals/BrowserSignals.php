@@ -6,7 +6,9 @@ use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Log\LogManager;
 use Illuminate\Support\HtmlString;
+use Opportify\Laravel\Support\PackageLog;
 use Throwable;
 
 /**
@@ -118,36 +120,48 @@ class BrowserSignals
     /**
      * The script URL: the latest version from the CDN manifest, cached for
      * two hours, or the configured version when the manifest cannot be read.
+     *
+     * Fails open: if the cache store cannot be reached, the configured
+     * version is used, so a cache outage never breaks the page.
      */
     public function scriptUrl(): string
     {
-        $cache = $this->cache->store();
+        try {
+            $cache = $this->cache->store();
+            $cached = $cache->get(self::CACHE_KEY);
+        } catch (Throwable $e) {
+            $this->warnCacheFailure($e);
 
-        $cached = $cache->get(self::CACHE_KEY);
+            return $this->fallbackUrl();
+        }
+
         if (is_string($cached) && self::isAllowedScriptUrl($cached)) {
             return $cached;
         }
 
         $url = $this->fetchManifestUrl();
-        if ($url !== null) {
-            $cache->put(self::CACHE_KEY, $url, self::CACHE_TTL);
+        // Cache the fallback briefly, so an unreachable CDN is not asked on every page view.
+        $resolved = $url ?? $this->fallbackUrl();
 
-            return $url;
+        try {
+            $cache->put(self::CACHE_KEY, $resolved, $url !== null ? self::CACHE_TTL : self::FALLBACK_TTL);
+        } catch (Throwable $e) {
+            $this->warnCacheFailure($e);
         }
 
-        $fallback = $this->fallbackUrl();
-        // Cache the fallback briefly, so an unreachable CDN is not asked on every page view.
-        $cache->put(self::CACHE_KEY, $fallback, self::FALLBACK_TTL);
-
-        return $fallback;
+        return $resolved;
     }
 
     /**
-     * Forgets the cached script URL.
+     * Forgets the cached script URL. Does nothing if the cache store cannot be reached.
      */
     public function flush(): void
     {
-        $this->cache->store()->forget(self::CACHE_KEY);
+        try {
+            $this->cache->store()->forget(self::CACHE_KEY);
+        } catch (Throwable $e) {
+            $this->warnCacheFailure($e);
+        }
     }
 
     /**
@@ -182,7 +196,7 @@ class BrowserSignals
     private function fetchManifestUrl(): ?string
     {
         try {
-            $response = $this->http->acceptJson()->timeout(2)->connectTimeout(2)->withoutRedirecting()->get(self::MANIFEST_URL);
+            $response = $this->http->acceptJson()->timeout(1)->connectTimeout(1)->withoutRedirecting()->get(self::MANIFEST_URL);
         } catch (Throwable) {
             return null;
         }
@@ -194,6 +208,19 @@ class BrowserSignals
         $url = $response->json('scriptUrl');
 
         return is_string($url) && self::isAllowedScriptUrl($url) ? $url : null;
+    }
+
+    /**
+     * Logs a cache failure without personal data: only the exception class.
+     */
+    private function warnCacheFailure(Throwable $e): void
+    {
+        try {
+            PackageLog::channel($this->config, $this->container->make(LogManager::class))
+                ?->warning('Opportify Browser Signals could not use the cache ('.$e::class.'). The script URL was resolved without it.');
+        } catch (Throwable) {
+            // Logging must never break the page either.
+        }
     }
 
     private function viteNonce(): ?string

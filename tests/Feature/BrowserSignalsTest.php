@@ -2,13 +2,19 @@
 
 namespace Opportify\Laravel\Tests\Feature;
 
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Mockery;
+use Mockery\MockInterface;
 use Opportify\Laravel\BrowserSignals\BrowserSignals;
 use Opportify\Laravel\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 
 final class BrowserSignalsTest extends TestCase
 {
@@ -160,6 +166,48 @@ final class BrowserSignalsTest extends TestCase
         config(['opportify.browser_signals.script_version' => 'not-a-version']);
 
         $this->assertSame('https://cdn.opportify.ai/f/v'.BrowserSignals::DEFAULT_VERSION.'.min.js', $this->service()->scriptUrl());
+    }
+
+    private function serviceWithBrokenCache(bool $readWorks): BrowserSignals
+    {
+        $store = Mockery::mock(CacheRepository::class);
+        if ($readWorks) {
+            $store->shouldReceive('get')->andReturn(null);
+        } else {
+            $store->shouldReceive('get')->andThrow(new RuntimeException('Connection refused'));
+        }
+        $store->shouldReceive('put')->andThrow(new RuntimeException('Connection refused'));
+        $store->shouldReceive('forget')->andThrow(new RuntimeException('Connection refused'));
+
+        /** @var CacheFactory&MockInterface $cache */
+        $cache = Mockery::mock(CacheFactory::class);
+        $cache->shouldReceive('store')->andReturn($store);
+
+        $app = $this->laravel();
+
+        return new BrowserSignals($app->make('config'), $cache, $app->make(HttpFactory::class), $app);
+    }
+
+    public function test_unreachable_cache_falls_back_without_breaking_the_page(): void
+    {
+        $this->enable();
+        Http::fake();
+        config(['opportify.browser_signals.script_version' => '1.5.2']);
+        $service = $this->serviceWithBrokenCache(readWorks: false);
+
+        $this->assertSame('https://cdn.opportify.ai/f/v1.5.2.min.js', $service->scriptUrl());
+        $this->assertStringContainsString('v1.5.2.min.js', (string) $service->scriptTag());
+        Http::assertNothingSent();
+
+        $service->flush();
+    }
+
+    public function test_cache_write_failure_still_returns_the_latest_script(): void
+    {
+        $this->enable();
+        $this->fakeManifest();
+
+        $this->assertSame(self::LATEST, $this->serviceWithBrokenCache(readWorks: true)->scriptUrl());
     }
 
     public function test_public_key_format(): void

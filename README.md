@@ -230,7 +230,7 @@ Full Signal is the Fraud Protection API and the Opportify browser script used to
 
 The script adds hidden `opportifyToken` and `opportifyFormUUID` inputs to your forms. The middleware and the `opportify_fraud` rule send both, together with the page's hostname as `origin` (from the browser's `Origin` header, else `APP_URL`, else the request host), and only when all three are present. The script runs with `data-opty-intercept="disabled"`, so it never submits a form itself: your Laravel route still receives the submission.
 
-The package loads the latest script version from `https://cdn.opportify.ai/f/latest.json`, cached for two hours. It accepts only `https://cdn.opportify.ai` URLs, and falls back to `OPPORTIFY_SCRIPT_VERSION` (`1.6.0`) when the manifest cannot be read.
+The package loads the latest script version from `https://cdn.opportify.ai/f/latest.json`, cached for two hours. It accepts only `https://cdn.opportify.ai` URLs, and falls back to `OPPORTIFY_SCRIPT_VERSION` (`1.6.0`) when the manifest or the cache cannot be read, so a CDN or cache outage does not break your pages.
 
 For forms that post JSON (Inertia, `fetch`, Axios), include the two hidden inputs in the request body. Livewire support is planned for a later release.
 

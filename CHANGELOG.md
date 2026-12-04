@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 
 - Package scaffolding: Composer package `opportify/laravel` with Laravel auto-discovery, CI on Laravel 12 and 13 with PHP 8.2 to 8.5, Pint, Larastan and a line coverage gate.
@@ -21,3 +23,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `<x-opportify::browser-signals />` Blade component and `@opportifyBrowserSignals` directive for Full Signal. Off by default; prints the Opportify browser script only when `OPPORTIFY_BROWSER_SIGNALS=true` and a public key is set, with submit interception disabled, the latest script URL from the CDN manifest (cached, `cdn.opportify.ai` only, pinned fallback) and an optional CSP nonce.
 - In-flight email validation (`OPPORTIFY_EMAIL_VALIDATION`, off by default, needs Browser Signals).
 - README with installation, configuration, middleware, rules, facade, visitor messages, Full Signal setup, Content Security Policy, privacy notice, recipes (Fortify, starter kits, custom forms), events, Octane notes and testing tips.
+
+[0.1.0]: https://github.com/opportify/opportify-laravel/releases/tag/v0.1.0
